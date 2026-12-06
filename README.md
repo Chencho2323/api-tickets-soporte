@@ -25,27 +25,41 @@ git clone https://github.com/Chencho2323/api-tickets-soporte.git
 cd api-tickets-soporte
 ```
 
-Los comandos exactos de instalacion y ejecucion estan en la seccion siguiente.
+Requiere Node.js 24 o superior. No hay dependencias externas: las pruebas usan
+el runner que trae Node (`node --test`).
 
 ## Uso
 
 La aplicacion expone su funcionalidad por linea de comandos o por HTTP, segun
-el caso. Los ejemplos concretos estan en `docs/` o en el `README` ampliado de
-cada version.
+el caso. La configuracion se toma del entorno:
+
+```bash
+PUERTO=8080 RUTA_BASE_DATOS=datos/tickets.sqlite node -e "import('./src/index.js').then(m => console.log(m.estado()))"
+```
+
+| Variable | Por defecto | Para que sirve |
+|---|---|---|
+| `PUERTO` | `3000` | Puerto del servidor HTTP |
+| `RUTA_BASE_DATOS` | `datos/tickets.sqlite` | Archivo SQLite |
+| `ZONA_HORARIA` | `America/Bogota` | Calculo de vencimientos de SLA |
+
+Un valor invalido se ignora y se usa el valor por defecto, para que un error de
+tipografia en el entorno no tumbe el arranque.
 
 ## Pruebas
 
 ```bash
-# el comando exacto lo declara el proyecto en verificar.sh
-./verificar.sh
+npm test        # node --test
+./verificar.sh  # instala si falta y exige al menos una prueba en verde
 ```
 
 ## Estructura
 
 ```
-src/        codigo de la aplicacion
-test(s)/    pruebas automaticas
-docs/       documentacion de uso
+src/configuracion.js   lectura del entorno y valores por defecto
+src/index.js           punto de entrada y resumen de estado
+test/                  pruebas automaticas con node --test
+verificar.sh           verificacion local y del CI
 ```
 
 ## Licencia

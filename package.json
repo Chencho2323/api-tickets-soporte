@@ -1,0 +1,20 @@
+{
+  "name": "api-tickets-soporte",
+  "version": "0.1.0",
+  "description": "API de tickets de soporte con SLA: cola, prioridades, escalamiento e historial auditable",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "keywords": [
+    "tickets",
+    "soporte",
+    "sla",
+    "mesa de ayuda"
+  ]
+}
