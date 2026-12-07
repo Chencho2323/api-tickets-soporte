@@ -57,6 +57,7 @@ npm test        # node --test
 
 ```
 src/configuracion.js   lectura del entorno y valores por defecto
+src/esquema.js         base SQLite: ticket, comentario, etiqueta e historial
 src/index.js           punto de entrada y resumen de estado
 test/                  pruebas automaticas con node --test
 verificar.sh           verificacion local y del CI
