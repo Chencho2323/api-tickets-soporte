@@ -11,7 +11,8 @@
  */
 
 import { ESTADOS, PRIORIDADES } from "./esquema.js";
-import { ErrorValidacion } from "./creacion.js";
+import { ErrorValidacion } from "./errores.js";
+import { calcularVencimiento } from "./sla.js";
 
 /** Peso de cada prioridad para ordenar la cola. Mayor numero, mas urgente. */
 export const PESO_PRIORIDAD = {
@@ -171,7 +172,8 @@ export function cambiarPrioridad(conexion, id, prioridad, autor = "sistema") {
   conexion.prepare("UPDATE ticket SET prioridad = ? WHERE id = ?").run(nueva, ticket.id);
   registrarCambio(conexion, ticket.id, "cambio_prioridad", "prioridad", ticket.prioridad, nueva, quien, marca);
   tocarActualizacion(conexion, ticket.id);
-  return conexion.prepare("SELECT * FROM ticket WHERE id = ?").get(ticket.id);
+  // El vencimiento depende de la prioridad: se recalcula con la nueva.
+  return calcularVencimiento(conexion, ticket.id);
 }
 
 /** Estados a los que puede pasar un ticket desde el estado en que esta. */
@@ -213,21 +215,26 @@ export function cambiarEstado(conexion, id, estado, autor = "sistema") {
   }
 
   const marca = marcaHistorial(conexion);
+  const primeraRespuesta =
+    ticket.fecha_primera_respuesta === null && ticket.estado === "nuevo"
+      ? ", fecha_primera_respuesta = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
+      : "";
+
   if (ESTADOS_RESUELTOS.includes(nuevo) && !ticket.fecha_resolucion) {
     conexion
       .prepare(
         `UPDATE ticket
             SET estado = ?,
-                fecha_resolucion = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                fecha_resolucion = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')${primeraRespuesta}
           WHERE id = ?`,
       )
       .run(nuevo, ticket.id);
   } else if (nuevo === "abierto") {
     conexion
-      .prepare("UPDATE ticket SET estado = ?, fecha_resolucion = NULL WHERE id = ?")
+      .prepare(`UPDATE ticket SET estado = ?, fecha_resolucion = NULL${primeraRespuesta} WHERE id = ?`)
       .run(nuevo, ticket.id);
   } else {
-    conexion.prepare("UPDATE ticket SET estado = ? WHERE id = ?").run(nuevo, ticket.id);
+    conexion.prepare(`UPDATE ticket SET estado = ?${primeraRespuesta} WHERE id = ?`).run(nuevo, ticket.id);
   }
 
   registrarCambio(conexion, ticket.id, "cambio_estado", "estado", ticket.estado, nuevo, quien, marca);

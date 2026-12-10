@@ -9,18 +9,12 @@
  */
 
 import { CANALES, PRIORIDADES } from "./esquema.js";
+import { ErrorValidacion } from "./errores.js";
+import { calcularVencimiento } from "./sla.js";
 
 /** Canales que aceptan creacion directa de tickets. */
 export { CANALES };
-
-/** Error de validacion con un mensaje pensado para el usuario final. */
-export class ErrorValidacion extends Error {
-  constructor(mensaje, campo) {
-    super(mensaje);
-    this.name = "ErrorValidacion";
-    this.campo = campo ?? null;
-  }
-}
+export { ErrorValidacion };
 
 /**
  * Patron de correo. No pretende cubrir el RFC completo: descarta lo que en la
@@ -154,6 +148,9 @@ export function crearTicket(conexion, datos = {}) {
        VALUES (?, 'creacion', NULL, NULL, ?, ?)`,
     )
     .run(fila.id, canal, solicitante);
+
+  // Cada ticket nace con su vencimiento de SLA calculado segun la prioridad.
+  calcularVencimiento(conexion, fila.id);
 
   return conexion.prepare("SELECT * FROM ticket WHERE id = ?").get(fila.id);
 }
