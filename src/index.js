@@ -1,33 +1,59 @@
 /**
  * Punto de entrada del paquete.
  *
- * Por ahora expone la informacion basica de la aplicacion. Las tareas
- * siguientes agregan la base de datos, la logica de tickets y el servidor HTTP
- * sobre este mismo modulo, para que `import` desde las pruebas sea estable.
+ * Reune las piezas de la aplicacion en un solo sitio para que quien importe
+ * `api-tickets-soporte` no tenga que conocer la estructura interna: la
+ * configuracion, el esquema, la creacion, la asignacion y el SLA salen por aca.
+ * El servidor HTTP vive en `servidor.js` y se arranca desde `bin/servidor.js`.
  */
 
-import { cargarConfiguracion } from "./configuracion.js";
-
-/** Nombre tecnico de la aplicacion. */
-export const NOMBRE = "api-tickets-soporte";
-
-/** Version del paquete. Se sube a mano junto con cada entrega. */
-export const VERSION = "0.1.0";
-
-/**
- * Devuelve un resumen del estado de la aplicacion con la configuracion ya
- * resuelta. Sirve como comprobacion de vida y como base del futuro endpoint de
- * salud.
- */
-export function estado(entorno = process.env) {
-  const configuracion = cargarConfiguracion(entorno);
-  return {
-    nombre: NOMBRE,
-    version: VERSION,
-    zonaHoraria: configuracion.zonaHoraria,
-    puerto: configuracion.puerto,
-    lista: true,
-  };
-}
-
-export { cargarConfiguracion };
+export { NOMBRE, VERSION, estado } from "./info.js";
+export { cargarConfiguracion, VALORES_POR_DEFECTO } from "./configuracion.js";
+export {
+  ESQUEMA,
+  VERSION_ESQUEMA,
+  TABLAS,
+  CANALES,
+  ESTADOS,
+  PRIORIDADES,
+  abrirBaseDatos,
+  aplicarEsquema,
+  listarTablas,
+  columnasDe,
+  versionEsquema,
+} from "./esquema.js";
+export {
+  crearTicket,
+  crearDesdeCorreo,
+  crearDesdeFormulario,
+  crearDesdeApi,
+  normalizarCorreo,
+  separarRemitente,
+  ErrorValidacion,
+} from "./creacion.js";
+export {
+  PESO_PRIORIDAD,
+  PESO_ESTADO,
+  TRANSICIONES,
+  asignar,
+  cambiarPrioridad,
+  cambiarEstado,
+  estadosPosibles,
+  obtenerTicket,
+  listarCola,
+  resumenCola,
+} from "./asignacion.js";
+export {
+  POLITICA_SLA,
+  HORARIO_ATENCION,
+  ESCALAMIENTO,
+  politicaDe,
+  calcularVencimiento,
+  estadoSla,
+  prioridadEscalada,
+  revisarSla,
+  avanzarHorasHabiles,
+  aFecha,
+  formatearFecha,
+} from "./sla.js";
+export { crearServidor } from "./servidor.js";
